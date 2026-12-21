@@ -13,7 +13,7 @@ A deterministic market-condition event scanner emitting as-of-validated event st
 
 ## How a scan earns trust here
 
-- **Parameters frozen before the run.** Param files live in `config/` with `frozen_at` and recorded sha256 values; freeze records live in `docs/freezes/`, and scan manifests/snapshots record the param identity used (`records/scans/*/scanner_data_manifest.json`, `param_snapshot.raw.json`).
+- **Parameters frozen before the run.** Param files live in `config/` with `frozen_at`; freeze records live in `docs/freezes/`. Only some freeze records record a sha256 (level_proximity 1.0.0 and session_anomalies 1.0.0 record the raw param sha256 at freeze time; the level_proximity 1.1.0/2.0.0/2.1.0 records record none, and session_anomalies 1.1.0 records its calendar sha256) — see `docs/freezes/freeze-binding-addendum-2026-12-21.md` for the binding rule and current raw hashes (a post-freeze module-ID canonicalization changed the level_proximity param files' raw bytes without changing parameter values, and the session_anomalies 1.1.0 confirmatory batch binds to its preserved runtime snapshot). Scan manifests/snapshots record the param identity used (`records/scans/*/scanner_data_manifest.json`, `param_snapshot.raw.json`).
 - **Expectations pre-registered before the confirmatory window is touched.** Confirmatory ceilings/conditions are written before the held-out scan is run (e.g., `docs/freezes/level_proximity-2.1.0.md`, `reports/scan022/SCAN-022-prereg.md`).
 - **Confirmation only on held-out windows.** Confirmatory scans run on windows not used for tuning; outcomes are recorded in `records/ledger/scan-ledger.jsonl`.
 - **Every published batch carries a completeness chain.** Each scan directory contains `events.json` and manifest/sidecar artifacts; `publication_manifest.json` records output hashes, and `records/scans/index.jsonl` and `records/ledger/scan-ledger.jsonl` record the published batch/hash/status. A reader can recompute `sha256(events.json)` and compare it to the manifest and ledger.
@@ -21,11 +21,15 @@ A deterministic market-condition event scanner emitting as-of-validated event st
 
 ## Quickstart
 
-Run from the repo root, on a committed tree.
+Run from the repo root, on a committed tree. On a fresh machine, install pytest into a venv outside the repo (the system Python may not have it):
 
 ```bash
-python3 -m pytest -q
+python3 -m venv ~/.venvs/scanline
+~/.venvs/scanline/bin/pip install pytest
+~/.venvs/scanline/bin/python -m pytest -q
 ```
+
+If pytest is already installed in the active environment, `python3 -m pytest -q` is equivalent.
 
 Verify a published batch hash matches its publication manifest and ledger entry:
 
