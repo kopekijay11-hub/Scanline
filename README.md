@@ -61,4 +61,4 @@ PY
 
 ## License
 
-Copyright © 2026 Joshua Normandin. All Rights Reserved.
+MIT — see [LICENSE](LICENSE).
